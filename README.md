@@ -4,8 +4,10 @@ Java vehicle logic for team member 1, independent of JavaFX.
 
 ## Files
 
-- `Vehicle.java`: abstract base class for movement, steering, braking, and effects.
-- `BMWCar.java`, `Motorcycle.java`, `Truck.java`: vehicle stats and collision reactions.
+- `vehicle.java`: abstract base class for movement, steering, braking, and effects.
+- `bmwCar.java`, `motorcycle.java`, `truck.java`: vehicle stats and collision reactions.
+
+Naming: every class, method, field and constant uses lowerCamelCase (the first word starts with a small letter, every other word with a capital letter).
 
 ## Vehicle Stats
 
@@ -15,12 +17,12 @@ Speed is in px/s, acceleration and braking in px/s², and dimensions in pixels.
 |---|---:|---:|---:|---:|---:|---|
 | BMW | 260 | 160 | 6 | 130 | 40% | 48 × 26 |
 | Motorcycle | 200 | 110 | 9 | 115 | 60% | 38 × 16 |
-| Truck | 120 | 50 | 4 | 60 | 15% | 48 × 48 |
+| Truck | 120 | 50 | 4 | 60 | 15% | 56 × 32 |
 
 ## Usage
 
 ```java
-Vehicle car = new BMWCar();
+vehicle car = new bmwCar();
 car.reset(100, 200, 0);
 car.update(0.016, 1, 0, 1); // Seconds, throttle, braking, steering
 ```

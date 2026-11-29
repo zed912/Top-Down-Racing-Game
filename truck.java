@@ -1,5 +1,5 @@
-public class Truck extends Vehicle {
-    public Truck() {
+public class truck extends vehicle {
+    public truck() {
         super("Truck", 120, 50, 4, 60, 56, 32);
     }
 
@@ -7,9 +7,10 @@ public class Truck extends Vehicle {
     public void onCollision() {
         reduceSpeed(0.85); // Lose 15% of current speed.
     }
-    
+
     @Override
     public String getSpecialBehavior() {
         return "Loses only 15% speed on collision";
+    }
 }
-}
+

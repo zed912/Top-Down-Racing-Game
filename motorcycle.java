@@ -1,5 +1,5 @@
-public class Motorcycle extends Vehicle {
-    public Motorcycle() {
+public class motorcycle extends vehicle {
+    public motorcycle() {
         super("Motorcycle", 200, 110, 9, 115, 38, 16);
     }
 
@@ -11,5 +11,6 @@ public class Motorcycle extends Vehicle {
     @Override
     public String getSpecialBehavior() {
         return "Loses 60% speed on collision";
+    }
 }
-}
+

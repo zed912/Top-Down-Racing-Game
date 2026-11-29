@@ -3,15 +3,15 @@
  * Coordinates describe the centre; +x is right and +y is down.
  * Heading: 0 degrees = right, 90 = down. Time is measured in seconds.
  */
-public abstract class Vehicle {
+public abstract class vehicle {
     /** Top reverse speed is this fraction of the (boosted) top speed. */
-    private static final double REVERSE_SPEED_FRACTION = 0.4;
+    private static final double reverseSpeedFraction = 0.4;
     /** Reversing accelerates at this fraction of normal acceleration. */
-    private static final double REVERSE_ACCEL_FRACTION = 0.5;
+    private static final double reverseAccelFraction = 0.5;
     /** Longest time step accepted by one update() call, in seconds. */
-    private static final double MAX_UPDATE_SECONDS = 0.05;
+    private static final double maxUpdateSeconds = 0.05;
     /** Coasting slows a vehicle at this fraction of its braking power. */
-    private static final double COASTING_FRICTION = 0.25;
+    private static final double coastingFriction = 0.25;
     private final String name;
     private final double maxSpeed;
     private final double acceleration;
@@ -26,9 +26,9 @@ public abstract class Vehicle {
     private double headingDegrees;
     private double speedMultiplier = 1.0;
     private boolean steeringEnabled = true;
-    private double controlLossSeconds = 0 ;
+    private double controlLossSeconds = 0;
 
-    protected Vehicle(String name, double maxSpeed, double acceleration,double handling, double brakingPower,double width, double height) {
+    protected vehicle(String name, double maxSpeed, double acceleration,double handling, double brakingPower,double width, double height) {
         if (name == null || name.trim().isEmpty()) {
             throw new IllegalArgumentException("A vehicle needs a name.");
         }
@@ -50,19 +50,19 @@ public abstract class Vehicle {
         this.height = height;
     }
 
-      /**
+    /**
      * Called by the game loop only while the race is running.
      * throttle/braking: 0..1; steering: -1 (left)..1 (right).
      * Out-of-range inputs are clamped and NaN counts as 0, so a bad value
      * from the input code never crashes the game loop.
      * Braking takes priority over throttle. No input means coasting.
-     * This version brakes to a stop & reverse.
-     * deltaSeconds is clamped to 0..MAX_UPDATE_SECONDS, so one long frame
+     * Holding braking brakes to a stop, then reverses (negative speed).
+     * deltaSeconds is clamped to 0..maxUpdateSeconds, so one long frame
      * cannot teleport the vehicle through walls.
      */
     public final void update(double deltaSeconds, double throttle,
-         double braking, double steering) {
-        double dt = clamp(deltaSeconds, 0, MAX_UPDATE_SECONDS);
+                             double braking, double steering) {
+        double dt = clamp(deltaSeconds, 0, maxUpdateSeconds);
         double throttleInput = clamp(throttle, 0, 1);
         double brakingInput = clamp(braking, 0, 1);
         double steeringInput = clamp(steering, -1, 1);
@@ -76,36 +76,40 @@ public abstract class Vehicle {
             remaining = Math.max(0, remaining - step);
         }
     }
-    private void moveStep(double dt, double throttle, double braking, double steering) {
+
+    private void moveStep(double dt, double throttle, double braking,
+                          double steering) {
         double oldSpeed = speed;
-                if (braking > 0) {
+        if (braking > 0) {
             if (speed > 0) {
                 // Still rolling forward: brake down to a stop.
                 speed = Math.max(0, speed - brakingPower * braking * dt);
             } else {
                 // Stopped or already backing up: reverse (negative speed).
-                speed = Math.max(-getMaxReverseSpeed(), speed - acceleration * REVERSE_ACCEL_FRACTION * braking * dt);
+                speed = Math.max(-getMaxReverseSpeed(),
+                        speed - acceleration * reverseAccelFraction * braking * dt);
             }
         } else if (throttle > 0) {
             // From a reverse speed this first brings the car back to zero.
-            speed = Math.min(getEffectiveMaxSpeed(),speed + acceleration * throttle * dt);
+            speed = Math.min(getEffectiveMaxSpeed(),
+                    speed + acceleration * throttle * dt);
         } else {
             // No input: friction pulls the speed toward zero from either side.
-            double drop = brakingPower * COASTING_FRICTION * dt;
-            speed = speed > 0 ? Math.max(0, speed - drop): Math.min(0, speed + drop);
+            double drop = brakingPower * coastingFriction * dt;
+            speed = speed > 0 ? Math.max(0, speed - drop)
+                              : Math.min(0, speed + drop);
         }
 
         double averageSpeed = (oldSpeed + speed) / 2.0;
         // Handling 10 gives 180 degrees/second at normal driving speed.
         // Steering fades near a standstill, so the car cannot spin in place.
-        double lowSpeedFactor = Math.max(-1,Math.min(1, averageSpeed / (maxSpeed * 0.25)));
-        double turn = canSteer()
-                ? steering * handling * 18.0 * lowSpeedFactor * dt : 0;
+        // The factor is signed, so steering turns the other way in reverse.
+        double lowSpeedFactor = Math.max(-1, Math.min(1, averageSpeed / (maxSpeed * 0.25)));
+        double turn = canSteer() ? steering * handling * 18.0 * lowSpeedFactor * dt : 0;
         double middleHeading = Math.toRadians(headingDegrees + turn / 2.0);
         x += Math.cos(middleHeading) * averageSpeed * dt;
         y += Math.sin(middleHeading) * averageSpeed * dt;
         headingDegrees = normalizeAngle(headingDegrees + turn);
-        
         controlLossSeconds = Math.max(0, controlLossSeconds - dt);
     }
 
@@ -131,10 +135,10 @@ public abstract class Vehicle {
         requireFinite(maxSpeed * multiplier, "effectiveMaxSpeed");
         double previousMultiplier = speedMultiplier;
         speedMultiplier = multiplier;
-        if (multiplier > previousMultiplier && multiplier >1 ) {
+        if (multiplier > previousMultiplier && multiplier > 1) {
             speed *= multiplier / previousMultiplier;
         }
-            speed = Math.max(-getMaxReverseSpeed(),Math.min(speed, getEffectiveMaxSpeed()));
+        speed = Math.max(-getMaxReverseSpeed(), Math.min(speed, getEffectiveMaxSpeed()));
     }
 
     /** Oil manager disables steering, then restores it when its timer ends. */
@@ -142,7 +146,7 @@ public abstract class Vehicle {
         steeringEnabled = enabled;
     }
 
-        /**
+    /**
      * Steering is ignored for this many seconds; the vehicle keeps sliding
      * along its current heading. A longer loss replaces a shorter one, and
      * repeated calls do not add up.
@@ -190,6 +194,7 @@ public abstract class Vehicle {
             throw new IllegalArgumentException(name + " must be positive.");
         }
     }
+
     /** Keeps value inside min..max; NaN becomes 0. */
     private static double clamp(double value, double min, double max) {
         if (Double.isNaN(value)) {
@@ -217,10 +222,11 @@ public abstract class Vehicle {
     public final double getSpeed() { return speed; }
     public final double getHeadingDegrees() { return headingDegrees; }
     public final double getSpeedMultiplier() { return speedMultiplier; }
-    public final double getMaxReverseSpeed() { return getEffectiveMaxSpeed() * REVERSE_SPEED_FRACTION; }
+    public final double getMaxReverseSpeed() { return getEffectiveMaxSpeed() * reverseSpeedFraction; }
     public final boolean isReversing() { return speed < 0; }
     public final double getEffectiveMaxSpeed() { return maxSpeed * speedMultiplier; }
     public final boolean isSteeringEnabled() { return steeringEnabled; }
     public final double getControlLossSeconds() { return controlLossSeconds; }
     public final boolean canSteer() { return steeringEnabled && controlLossSeconds <= 0; }
 }
+
