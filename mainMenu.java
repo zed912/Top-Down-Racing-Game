@@ -4,6 +4,8 @@ import javafx.scene.layout.VBox;
 import javafx.geometry.Pos;
 import javafx.scene.control.ComboBox;
 import javafx.scene.layout.HBox;
+import javafx.scene.control.Button;
+import javafx.scene.control.Alert;
 
 /**
  * Creates the main menu interface of the racing game.
@@ -117,6 +119,41 @@ public class mainMenu {
         lapsBox.getChildren().add(lapsLabel);
         lapsBox.getChildren().add(lapsComboBox);
         
+        // Create the button used to start the race.
+        Button startRaceButton = new Button("Start Race");
+        
+        // Read the players' selections when the Start Race button is pressed.
+        startRaceButton.setOnAction(event -> {
+
+            String player1Choice = player1Vehicle.getValue();
+            String player2Choice = player2Vehicle.getValue();
+            Integer selectedLaps = lapsComboBox.getValue();
+            
+            // Validate that all required selections are complete.
+            if (player1Choice == null ||
+                player2Choice == null ||
+                selectedLaps == null) {
+                
+                // Display a warning message for incomplete selections.
+                Alert alert = new Alert(Alert.AlertType.WARNING);
+                alert.setTitle("Incomplete Selection");
+                alert.setHeaderText(null);
+                alert.setContentText("Please select both vehicles and the number of laps.");
+                alert.showAndWait();
+                return;
+            }
+            
+            // Create independent vehicle objects for both players.
+            vehicle player1SelectedVehicle = createVehicle(player1Choice);
+            vehicle player2SelectedVehicle = createVehicle(player2Choice);
+            
+            // Temporarily display race data for testing.
+            System.out.println("Race is ready!");
+            System.out.println("Player 1: " + player1SelectedVehicle.getName());
+            System.out.println("Player 2: " + player2SelectedVehicle.getName());
+            System.out.println("Number of Laps: " + selectedLaps);
+        });
+        
         // Arrange menu elements vertically with 20 pixels of spacing.
         VBox root = new VBox(20);
         root.setAlignment(Pos.CENTER);
@@ -126,6 +163,7 @@ public class mainMenu {
         root.getChildren().add(subtitle);
         root.getChildren().add(playersBox);
         root.getChildren().add(lapsBox);
+        root.getChildren().add(startRaceButton);
 
         // Create the scene with an initial size of 900 x 600.
         Scene scene = new Scene(root, 900, 600);
