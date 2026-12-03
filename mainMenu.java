@@ -105,6 +105,18 @@ public class mainMenu {
         playersBox.getChildren().add(player1Box);
         playersBox.getChildren().add(player2Box);
         
+        // Create the lap selection controls.
+        Label lapsLabel = new Label("Number of Laps");
+        ComboBox<Integer> lapsComboBox = new ComboBox<>();
+        lapsComboBox.getItems().addAll(1, 3, 5);
+        lapsComboBox.setPromptText("Select Laps");
+        
+        // Group the lap selection controls vertically.
+        VBox lapsBox = new VBox(10);
+        lapsBox.setAlignment(Pos.CENTER);
+        lapsBox.getChildren().add(lapsLabel);
+        lapsBox.getChildren().add(lapsComboBox);
+        
         // Arrange menu elements vertically with 20 pixels of spacing.
         VBox root = new VBox(20);
         root.setAlignment(Pos.CENTER);
@@ -113,6 +125,7 @@ public class mainMenu {
         root.getChildren().add(title);
         root.getChildren().add(subtitle);
         root.getChildren().add(playersBox);
+        root.getChildren().add(lapsBox);
 
         // Create the scene with an initial size of 900 x 600.
         Scene scene = new Scene(root, 900, 600);
