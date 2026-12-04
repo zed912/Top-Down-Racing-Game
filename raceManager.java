@@ -1,3 +1,5 @@
+import java.util.List;
+
 /**
  * Coordinates the two-player race lifecycle: countdown, simultaneous movement,
  * track interactions, ordered lap validation, timing, winner detection, and restart.
@@ -74,6 +76,23 @@ public class raceManager {
     }
 
     /**
+     * Restarts the race from the starting grid with a fresh countdown.
+     */
+    public void restartRace() {
+        startRace();
+    }
+
+    /**
+     * Stops the active race and clears held inputs (used when returning to the menu).
+     */
+    public void stopRace() {
+        playerOne.getAssignedVehicle().stop();
+        playerTwo.getAssignedVehicle().stop();
+        raceInputSource.clearInputs();
+        currentState = raceState.ready;
+    }
+
+    /**
      * Advances the race simulation by one frame.
      *
      * @param deltaSeconds elapsed frame time in seconds
@@ -97,8 +116,12 @@ public class raceManager {
             goBannerRemainingSeconds = Math.max(0.0, goBannerRemainingSeconds - dt);
         }
 
-        updatePlayerMovement(playerOne, dt);
-        updatePlayerMovement(playerTwo, dt);
+        updateTrackObjectTimers(dt);
+
+        updatePlayerFrame(playerOne, dt);
+        if (currentState == raceState.racing) {
+            updatePlayerFrame(playerTwo, dt);
+        }
     }
 
     private void updateCountdown(double dt) {
@@ -110,6 +133,12 @@ public class raceManager {
         }
     }
 
+    private void updatePlayerFrame(player targetPlayer, double dt) {
+        updatePlayerMovement(targetPlayer, dt);
+        applyTrackObjectEffects(targetPlayer.getAssignedVehicle());
+        updateLapProgress(targetPlayer);
+    }
+
     private void updatePlayerMovement(player targetPlayer, double dt) {
         playerInput input = raceInputSource.getInputForPlayer(targetPlayer.getPlayerNumber());
         if (input == null) {
@@ -118,6 +147,62 @@ public class raceManager {
         vehicle targetVehicle = targetPlayer.getAssignedVehicle();
         targetVehicle.update(dt, input.getThrottle(), input.getBraking(), input.getSteering());
         track.enforceBounds(targetVehicle);
+    }
+
+    private void updateTrackObjectTimers(double dt) {
+        List<? extends trackObjectContract> objects = track.getTrackObjects();
+        if (objects == null) {
+            return;
+        }
+        for (trackObjectContract trackObject : objects) {
+            if (trackObject != null) {
+                trackObject.update(dt);
+            }
+        }
+    }
+
+    private void applyTrackObjectEffects(vehicle targetVehicle) {
+        List<? extends trackObjectContract> objects = track.getTrackObjects();
+        if (objects == null) {
+            return;
+        }
+        // Polymorphic dispatch: no concrete type checks are performed here.
+        for (trackObjectContract trackObject : objects) {
+            if (trackObject != null
+                    && trackObject.isActive()
+                    && trackObject.intersects(targetVehicle)) {
+                trackObject.applyEffect(targetVehicle);
+            }
+        }
+    }
+
+    private void updateLapProgress(player targetPlayer) {
+        vehicle targetVehicle = targetPlayer.getAssignedVehicle();
+        int totalCheckpoints = track.getCheckpointCount();
+
+        if (!targetPlayer.hasCompletedAllCheckpoints(totalCheckpoints)) {
+            if (track.hasReachedCheckpoint(targetVehicle, targetPlayer.getCurrentCheckpointIndex())) {
+                targetPlayer.advanceCheckpoint();
+            }
+            return;
+        }
+
+        // Only count the finish line after all checkpoints are crossed in order.
+        if (track.hasCrossedFinishLine(targetVehicle)) {
+            targetPlayer.completeLap();
+            if (targetPlayer.getCompletedLaps() >= totalLaps) {
+                finishRace(targetPlayer);
+            }
+        }
+    }
+
+    private void finishRace(player winningPlayer) {
+        winningPlayer.markFinished(elapsedRaceSeconds);
+        winner = winningPlayer;
+        currentState = raceState.finished;
+        playerOne.getAssignedVehicle().stop();
+        playerTwo.getAssignedVehicle().stop();
+        raceInputSource.clearInputs();
     }
 
     private void resetParticipantsAndTrack() {
