@@ -126,7 +126,7 @@ public class raceManager {
 
     private void updateCountdown(double dt) {
         countdownRemainingSeconds -= dt;
-        if (countdownRemainingSeconds <= 0.0) {
+        if (countdownRemainingSeconds <= 1e-9) {
             countdownRemainingSeconds = 0.0;
             currentState = raceState.racing;
             goBannerRemainingSeconds = goBannerDurationSeconds;
@@ -224,7 +224,7 @@ public class raceManager {
      */
     public String getCountdownText() {
         if (currentState == raceState.countdown) {
-            int step = (int) Math.ceil(countdownRemainingSeconds);
+            int step = (int) Math.ceil(countdownRemainingSeconds - 1e-9);
             return String.valueOf(Math.max(1, Math.min(3, step)));
         }
         if (currentState == raceState.racing && goBannerRemainingSeconds > 0.0) {
