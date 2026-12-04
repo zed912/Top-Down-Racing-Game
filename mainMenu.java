@@ -25,6 +25,13 @@ public class mainMenu {
      * Builds and returns the main menu scene.
      */
     public Scene createScene() {
+        return createScene(null);
+    }
+
+    /**
+     * Builds and returns the main menu scene, notifying startHandler when Start Race is clicked.
+     */
+    public Scene createScene(raceStartHandler startHandler) {
         
         // Create the main menu title and subtitle.
         Label title = new Label("Top-Down Racing Game");
@@ -294,8 +301,13 @@ public class mainMenu {
             // Create independent vehicle objects for both players.
             vehicle player1SelectedVehicle = createVehicle(player1Choice);
             vehicle player2SelectedVehicle = createVehicle(player2Choice);
-            
-            // Temporarily display race data for testing.
+
+            if (startHandler != null) {
+                startHandler.onStartRace(player1SelectedVehicle, player2SelectedVehicle, selectedLaps);
+                return;
+            }
+
+            // Fallback log when launched standalone without a race handler.
             System.out.println("Race is ready!");
             System.out.println("Player 1: " + player1SelectedVehicle.getName());
             System.out.println("Player 2: " + player2SelectedVehicle.getName());
