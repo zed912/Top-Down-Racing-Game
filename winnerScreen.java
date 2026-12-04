@@ -18,15 +18,22 @@ import javafx.scene.Cursor;
  */
 public class winnerScreen {
 
-    /**
-     * Builds the winner screen using the race results.
+   /**
+     * Builds the winner screen using the race results
+     * and navigation callbacks.
      *
      * @param winnerName the name of the winning player
      * @param raceTime the race completion time in seconds
+     * @param onRestart the action to execute when Restart Race is clicked
+     * @param onBackToMenu the action to execute when Back to Menu is clicked
      * @return the winner screen scene
      */
     
-    public Scene createScene(String winnerName, double raceTime) {
+    public Scene createScene(
+        String winnerName,
+        double raceTime,
+        Runnable onRestart,
+        Runnable onBackToMenu) {
         
         // Create the trophy icon for the winner screen.
         Label trophyLabel = new Label("🏆");
@@ -133,6 +140,11 @@ public class winnerScreen {
                 )
             ));
         });
+        
+        // Execute the restart callback when the button is clicked.
+        restartButton.setOnAction(event -> {
+            onRestart.run();
+        });
                
         // Create and style the back to menu button.
         Button backButton = new Button("Back to Menu");
@@ -172,6 +184,11 @@ public class winnerScreen {
                     Insets.EMPTY
                 )
             ));
+        });
+        
+        // Execute the back to menu callback when the button is clicked.
+        backButton.setOnAction(event -> {
+            onBackToMenu.run();
         });
                
         // Create the main layout of the winner screen.
