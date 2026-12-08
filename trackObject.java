@@ -1,4 +1,5 @@
-
 public interface trackObject {
-void applyEffect(vehicle v);    
+
+    void applyEffect(vehicle v);
+
 }
