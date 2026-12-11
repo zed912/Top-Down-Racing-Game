@@ -40,6 +40,8 @@ public class raceRenderer implements raceViewContract {
         // Draw background.
         gc.setFill(Color.LIGHTGREEN);
         gc.fillRect(0, 0, canvas.getWidth(), canvas.getHeight());
+         // Draw the actual racing track.
+        drawTrack(gc, manager.getTrack());
 
         // Draw both vehicles.
         drawVehicle(gc, carOne, Color.BLUE);
@@ -63,12 +65,138 @@ public class raceRenderer implements raceViewContract {
 
         gc.setFill(Color.LIGHTGREEN);
         gc.fillRect(0, 0, canvas.getWidth(), canvas.getHeight());
-
+      
         drawVehicle(gc, firstVehicle, Color.BLUE);
         drawVehicle(gc, secondVehicle, Color.RED);
 
         drawTestHud(gc, firstVehicle, secondVehicle);
     }
+
+// Draws the oval racing track.
+private void drawTrack(GraphicsContext gc, raceTrackContract trackInfo) {
+
+    // Make sure the actual track implementation is available.
+    if (!(trackInfo instanceof track)) {
+        return;
+    }
+
+    track ovalTrack = (track) trackInfo;
+
+    // Get track dimensions and coordinates.
+    double centerX = ovalTrack.getCenterX();
+    double centerY = ovalTrack.getCenterY();
+
+    double outerX = ovalTrack.getOuterRadiusX();
+    double outerY = ovalTrack.getOuterRadiusY();
+
+    double innerX = ovalTrack.getInnerRadiusX();
+    double innerY = ovalTrack.getInnerRadiusY();
+
+    // Draw the outer road.
+    gc.setFill(Color.DARKSLATEGRAY);
+
+    gc.fillOval(
+        centerX - outerX,
+        centerY - outerY,
+        outerX * 2,
+        outerY * 2
+    );
+
+    // Draw the green grass inside the circuit.
+    gc.setFill(Color.FORESTGREEN);
+
+    gc.fillOval(
+        centerX - innerX,
+        centerY - innerY,
+        innerX * 2,
+        innerY * 2
+    );
+
+    // Draw white road boundaries.
+    gc.setStroke(Color.WHITE);
+    gc.setLineWidth(4);
+
+    gc.strokeOval(
+        centerX - outerX,
+        centerY - outerY,
+        outerX * 2,
+        outerY * 2
+    );
+
+    gc.strokeOval(
+        centerX - innerX,
+        centerY - innerY,
+        innerX * 2,
+        innerY * 2
+    );
+
+    // Draw the middle road marking.
+    double middleX = (outerX + innerX) / 2;
+    double middleY = (outerY + innerY) / 2;
+
+    gc.setStroke(Color.LIGHTGRAY);
+    gc.setLineWidth(2);
+
+    gc.strokeOval(
+        centerX - middleX,
+        centerY - middleY,
+        middleX * 2,
+        middleY * 2
+    );
+
+    // Draw the four checkpoints.
+    gc.setFill(Color.color(1, 0.85, 0, 0.35));
+    gc.setStroke(Color.GOLD);
+    gc.setLineWidth(2);
+
+    for (checkpoint gate : ovalTrack.getCheckpoints()) {
+
+        double x = gate.getCenterX() - gate.getWidth() / 2;
+        double y = gate.getCenterY() - gate.getHeight() / 2;
+
+        gc.fillRect(
+            x,
+            y,
+            gate.getWidth(),
+            gate.getHeight()
+        );
+
+        gc.strokeRect(
+            x,
+            y,
+            gate.getWidth(),
+            gate.getHeight()
+        );
+    }
+
+    // Draw the finish line using black and white squares.
+    checkpoint finish = ovalTrack.getFinishLine();
+
+    double finishX = finish.getCenterX() - finish.getWidth() / 2;
+    double finishY = finish.getCenterY() - finish.getHeight() / 2;
+
+    double tileWidth = finish.getWidth() / 2;
+    double tileHeight = finish.getHeight() / 12;
+
+    for (int row = 0; row < 12; row++) {
+
+        for (int col = 0; col < 2; col++) {
+
+            if ((row + col) % 2 == 0) {
+                gc.setFill(Color.WHITE);
+            } else {
+                gc.setFill(Color.BLACK);
+            }
+
+            gc.fillRect(
+                finishX + col * tileWidth,
+                finishY + row * tileHeight,
+                tileWidth,
+                tileHeight
+            );
+        }
+    }
+}
 
     // Draws one vehicle.
     private void drawVehicle(GraphicsContext gc, vehicle car, Color color) {
@@ -116,7 +244,7 @@ public class raceRenderer implements raceViewContract {
         gc.fillText(
             playerOne.getPlayerName() + " - " +
             carOne.getName() + " | Speed: " +
-            Math.round(carOne.getSpeed()) + " px/s | Lap: " +
+            Math.round(Math.abs(carOne.getSpeed())) + " px/s | Lap: " +
             playerOne.getDisplayLap(totalLaps) + "/" + totalLaps,
             20, 30
         );
@@ -124,7 +252,7 @@ public class raceRenderer implements raceViewContract {
         gc.fillText(
             playerTwo.getPlayerName() + " - " +
             carTwo.getName() + " | Speed: " +
-            Math.round(carTwo.getSpeed()) + " px/s | Lap: " +
+            Math.round(Math.abs(carTwo.getSpeed())) + " px/s | Lap: " +
             playerTwo.getDisplayLap(totalLaps) + "/" + totalLaps,
             20, 60
         );
@@ -147,7 +275,7 @@ public class raceRenderer implements raceViewContract {
         if (firstVehicle != null) {
             gc.fillText(
                 firstVehicle.getName() + " | Speed: " +
-                Math.round(firstVehicle.getSpeed()) + " px/s",
+                Math.round(Math.abs(firstVehicle.getSpeed())) + " px/s",
                 20, 30
             );
         }
@@ -155,7 +283,7 @@ public class raceRenderer implements raceViewContract {
         if (secondVehicle != null) {
             gc.fillText(
                 secondVehicle.getName() + " | Speed: " +
-                Math.round(secondVehicle.getSpeed()) + " px/s",
+                Math.round(Math.abs(secondVehicle.getSpeed())) + " px/s",
                 20, 60
             );
         }
