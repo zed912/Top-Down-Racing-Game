@@ -10,7 +10,7 @@ import java.util.Map;
  * +x points right and +y points down.
  */
 public final class track implements raceTrackContract {
-    private static final double defaultWidth = 800.0;
+    private static final double defaultWidth = 900.0;
     private static final double defaultHeight = 600.0;
     private static final double outerRadiusXRatio = 0.44;
     private static final double outerRadiusYRatio = 0.40;
@@ -233,5 +233,6 @@ public final class track implements raceTrackContract {
         }
     }
 }
+
 
 
