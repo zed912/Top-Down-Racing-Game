@@ -1,5 +1,3 @@
-public interface trackObject {
-
-    void applyEffect(vehicle v);
+public interface trackObject extends trackObjectContract {
 
 }
