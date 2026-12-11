@@ -66,8 +66,7 @@ public class main extends Application {
     }
 
     private raceTrackContract createTrack() {
-        // Person 2 integration point: return new track();
-        return null;
+        return new track();
     }
 
     private raceViewContract createRaceView() {
