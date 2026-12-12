@@ -35,6 +35,13 @@ public class winnerScreen {
         Runnable onRestart,
         Runnable onBackToMenu) {
         
+        // Validate required navigation callbacks.
+        if (onRestart == null || onBackToMenu == null) {
+            throw new IllegalArgumentException(
+                "Navigation callbacks must not be null."
+            );
+        }
+        
         // Create the trophy icon for the winner screen.
         Label trophyLabel = new Label("🏆");
         trophyLabel.setFont(Font.font(60));
