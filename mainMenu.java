@@ -21,6 +21,11 @@ import javafx.scene.Cursor;
  */
 public class mainMenu {
     
+    // Retrieve vehicle names directly from the vehicle classes.
+    private final String bmwName = new bmwCar().getName();
+    private final String motorcycleName = new motorcycle().getName();
+    private final String truckName = new truck().getName();
+    
     /**
      * Builds and returns the main menu scene.
      */
@@ -47,7 +52,7 @@ public class mainMenu {
         
         ComboBox<String> player1Vehicle = new ComboBox<>(); // Create a dropdown menu for vehicle selection.
         player1Vehicle.getItems().addAll(
-            "BMW Car", "Motorcycle", "Truck"
+            bmwName, motorcycleName, truckName
         );
         player1Vehicle.setPromptText("Select Vehicle");
         
@@ -96,7 +101,7 @@ public class mainMenu {
 
         ComboBox<String> player2Vehicle = new ComboBox<>();
         player2Vehicle.getItems().addAll(
-            "BMW Car", "Motorcycle", "Truck"
+            bmwName, motorcycleName, truckName
         );
         player2Vehicle.setPromptText("Select Vehicle");
         
@@ -338,20 +343,20 @@ public class mainMenu {
         if (vehicleName == null) {
             return null;
         }
-        switch (vehicleName) {
 
-            case "BMW Car":
-                return new bmwCar();
-
-            case "Motorcycle":
-                return new motorcycle();
-
-            case "Truck":
-                return new truck();
-
-            default:
-                return null;
+        if (vehicleName.equals(bmwName)) {
+            return new bmwCar();
         }
+
+        if (vehicleName.equals(motorcycleName)) {
+            return new motorcycle();
+        }
+
+        if (vehicleName.equals(truckName)) {
+            return new truck();
+        }
+
+        return null;
     }
     
     /**
