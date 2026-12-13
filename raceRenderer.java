@@ -51,6 +51,9 @@ public class raceRenderer implements raceViewContract {
         gc.fillRect(0, 0, canvas.getWidth(), canvas.getHeight());
         // Draw the actual racing track.
         drawTrack(gc, manager.getTrack());
+        // Draw track objects above the road, below the vehicles.
+        drawTrackObjects(gc, manager.getTrack());
+
 
         // Draw both vehicles.
         drawVehicle(gc, carOne, Color.BLUE);
@@ -191,6 +194,118 @@ public class raceRenderer implements raceViewContract {
             }
         }
     }
+
+// Draws all interactive objects on the track.
+private void drawTrackObjects(
+        GraphicsContext gc,
+        raceTrackContract trackInfo) {
+
+    if (trackInfo == null || trackInfo.getTrackObjects() == null) {
+        return;
+    }
+
+    for (trackObjectContract object : trackInfo.getTrackObjects()) {
+
+        if (object == null || !object.isActive()) {
+            continue;
+        }
+
+        if (object instanceof boost) {
+            boost item = (boost) object;
+            drawBoost(gc, item.getX(), item.getY(),
+                    item.getWidth(), item.getHeight());
+
+        } else if (object instanceof obstacle) {
+            obstacle item = (obstacle) object;
+            drawObstacle(gc, item.getX(), item.getY(),
+                    item.getWidth(), item.getHeight());
+
+        } else if (object instanceof oilSpill) {
+            oilSpill item = (oilSpill) object;
+            drawOilSpill(gc, item.getX(), item.getY(),
+                    item.getWidth(), item.getHeight());
+        }
+    }
+}
+
+// Draws a green speed boost.
+private void drawBoost(GraphicsContext gc,
+        double x, double y, double width, double height) {
+
+    gc.save();
+
+    gc.setFill(Color.DARKGREEN);
+    gc.fillRoundRect(x - width / 2, y - height / 2,
+            width, height, 8, 8);
+
+    gc.setStroke(Color.LIGHTGREEN);
+    gc.setLineWidth(2);
+    gc.strokeRoundRect(x - width / 2, y - height / 2,
+            width, height, 8, 8);
+
+    gc.setFill(Color.WHITE);
+    gc.setFont(Font.font("Arial", 18));
+    gc.setTextAlign(TextAlignment.CENTER);
+    gc.fillText(">>", x, y + 6);
+
+    gc.restore();
+}
+
+// Draws a red and white obstacle.
+private void drawObstacle(GraphicsContext gc,
+        double x, double y, double width, double height) {
+
+    gc.save();
+
+    double left = x - width / 2;
+    double top = y - height / 2;
+
+    gc.setFill(Color.DARKRED);
+    gc.fillRoundRect(left, top, width, height, 5, 5);
+
+    gc.setStroke(Color.WHITE);
+    gc.setLineWidth(1.5);
+    gc.strokeRoundRect(left, top, width, height, 5, 5);
+
+    gc.setFill(Color.WHITE);
+
+    double stripeWidth = width / 7;
+
+    for (int i = 0; i < 3; i++) {
+        gc.fillRect(left + 5 + i * stripeWidth * 2,
+                top + 4, stripeWidth, height - 8);
+    }
+
+    gc.restore();
+}
+
+// Draws a dark oil spill.
+private void drawOilSpill(GraphicsContext gc,
+        double x, double y, double width, double height) {
+
+    gc.save();
+
+    double left = x - width / 2;
+    double top = y - height / 2;
+
+    gc.setFill(Color.rgb(15, 17, 20, 0.95));
+    gc.fillOval(left, top, width, height);
+
+    gc.setFill(Color.rgb(42, 45, 49, 0.9));
+
+    gc.fillOval(x - width * 0.30, y - height * 0.35,
+            width * 0.45, height * 0.60);
+
+    gc.fillOval(x + width * 0.05, y - height * 0.25,
+            width * 0.30, height * 0.45);
+
+    gc.setStroke(Color.GRAY);
+    gc.setLineWidth(1);
+    gc.strokeOval(left, top, width, height);
+
+    gc.restore();
+}
+
 
     // Draws one vehicle.
     private void drawVehicle(GraphicsContext gc, vehicle car, Color playerColor) {
