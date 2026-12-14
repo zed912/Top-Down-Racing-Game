@@ -21,6 +21,11 @@ import javafx.scene.Cursor;
  */
 public class mainMenu {
     
+    // Retrieve vehicle names directly from the vehicle classes.
+    private final String bmwName = new bmwCar().getName();
+    private final String motorcycleName = new motorcycle().getName();
+    private final String truckName = new truck().getName();
+    
     /**
      * Builds and returns the main menu scene.
      */
@@ -28,9 +33,6 @@ public class mainMenu {
         return createScene(null);
     }
 
-    /**
-     * Builds and returns the main menu scene, notifying startHandler when Start Race is clicked.
-     */
     public Scene createScene(raceStartHandler startHandler) {
         
         // Create the main menu title and subtitle.
@@ -54,7 +56,7 @@ public class mainMenu {
         
         ComboBox<String> player1Vehicle = new ComboBox<>(); // Create a dropdown menu for vehicle selection.
         player1Vehicle.getItems().addAll(
-            "BMW Car", "Motorcycle", "Truck"
+            bmwName, motorcycleName, truckName
         );
         player1Vehicle.setPromptText("Select Vehicle");
         
@@ -103,7 +105,7 @@ public class mainMenu {
 
         ComboBox<String> player2Vehicle = new ComboBox<>();
         player2Vehicle.getItems().addAll(
-            "BMW Car", "Motorcycle", "Truck"
+            bmwName, motorcycleName, truckName
         );
         player2Vehicle.setPromptText("Select Vehicle");
         
@@ -307,7 +309,7 @@ public class mainMenu {
                 return;
             }
 
-            // Fallback log when launched standalone without a race handler.
+            // Temporarily display race data for testing.
             System.out.println("Race is ready!");
             System.out.println("Player 1: " + player1SelectedVehicle.getName());
             System.out.println("Player 2: " + player2SelectedVehicle.getName());
@@ -350,20 +352,20 @@ public class mainMenu {
         if (vehicleName == null) {
             return null;
         }
-        switch (vehicleName) {
 
-            case "BMW Car":
-                return new bmwCar();
-
-            case "Motorcycle":
-                return new motorcycle();
-
-            case "Truck":
-                return new truck();
-
-            default:
-                return null;
+        if (vehicleName.equals(bmwName)) {
+            return new bmwCar();
         }
+
+        if (vehicleName.equals(motorcycleName)) {
+            return new motorcycle();
+        }
+
+        if (vehicleName.equals(truckName)) {
+            return new truck();
+        }
+
+        return null;
     }
     
     /**
