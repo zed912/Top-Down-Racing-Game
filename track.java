@@ -5,11 +5,12 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * A closed oval circuit with four ordered checkpoint gates, a finish line,
- * a starting grid, and grass/wall bounds. Coordinates use the vehicle centre;
- * +x points right and +y points down.
+ * A closed oval circuit with four ordered checkpoint gates, a finish line, a
+ * starting grid, and grass/wall bounds. Coordinates use the vehicle centre; +x
+ * points right and +y points down.
  */
 public final class track implements raceTrackContract {
+  
     private static final double defaultWidth = 900.0;
     private static final double defaultHeight = 600.0;
     private static final double outerRadiusXRatio = 0.44;
@@ -118,22 +119,34 @@ addTrackObject(new oilSpill(
     }
 
     @Override
-    public double getPlayerOneStartX() { return startX; }
+    public double getPlayerOneStartX() {
+        return startX;
+    }
 
     @Override
-    public double getPlayerOneStartY() { return startYOne; }
+    public double getPlayerOneStartY() {
+        return startYOne;
+    }
 
     @Override
-    public double getPlayerOneStartHeadingDegrees() { return 0.0; }
+    public double getPlayerOneStartHeadingDegrees() {
+        return 0.0;
+    }
 
     @Override
-    public double getPlayerTwoStartX() { return startX; }
+    public double getPlayerTwoStartX() {
+        return startX;
+    }
 
     @Override
-    public double getPlayerTwoStartY() { return startYTwo; }
+    public double getPlayerTwoStartY() {
+        return startYTwo;
+    }
 
     @Override
-    public double getPlayerTwoStartHeadingDegrees() { return 0.0; }
+    public double getPlayerTwoStartHeadingDegrees() {
+        return 0.0;
+    }
 
     @Override
     public void enforceBounds(vehicle targetVehicle) {
@@ -149,10 +162,13 @@ addTrackObject(new oilSpill(
         if (hitBoundary) {
             targetVehicle.setPosition(x, y);
         }
+        double vehicleHalfExtent = Math.max(targetVehicle.getWidth(), targetVehicle.getHeight()) / 2.0;
+        double outerMargin = Math.max(vehicleHalfExtent / outerRadiusX, vehicleHalfExtent / outerRadiusY);
+        double innerMargin = Math.max(vehicleHalfExtent / innerRadiusX, vehicleHalfExtent / innerRadiusY);
 
         double outerScale = ellipseScale(x, y, outerRadiusX, outerRadiusY);
         double innerScale = ellipseScale(x, y, innerRadiusX, innerRadiusY);
-        boolean onGrass = outerScale > 1.0 || innerScale < 1.0;
+        boolean onGrass = outerScale > (1.0 - outerMargin) || innerScale < (1.0 + innerMargin);
         if (!onGrass && !hitBoundary) {
             return;
         }
@@ -161,15 +177,17 @@ addTrackObject(new oilSpill(
         // reserved for specific obstacles, while the track only applies terrain drag.
         targetVehicle.reduceSpeed(0.96);
 
-        if (outerScale > 1.0) {
-            placeOnEllipse(targetVehicle, outerRadiusX, outerRadiusY, 0.985);
-        } else if (innerScale < 1.0) {
-            placeOnEllipse(targetVehicle, innerRadiusX, innerRadiusY, 1.015);
+        if (outerScale > (1.0 - outerMargin)) {
+            placeOnEllipse(targetVehicle, outerRadiusX, outerRadiusY, 1.0 - outerMargin);
+        } else if (innerScale < (1.0 + innerMargin)) {
+            placeOnEllipse(targetVehicle, innerRadiusX, innerRadiusY, 1.0 + innerMargin);
         }
     }
 
     @Override
-    public int getCheckpointCount() { return checkpoints.size(); }
+    public int getCheckpointCount() {
+        return checkpoints.size();
+    }
 
     @Override
     public boolean hasReachedCheckpoint(vehicle targetVehicle, int checkpointIndex) {
@@ -180,7 +198,10 @@ addTrackObject(new oilSpill(
         return checkpoints.get(checkpointIndex).intersects(targetVehicle);
     }
 
-    /** Counts only a left-to-right crossing of the finish gate, preventing reverse-line lap farming. */
+    /**
+     * Counts only a left-to-right crossing of the finish gate, preventing
+     * reverse-line lap farming.
+     */
     @Override
     public boolean hasCrossedFinishLine(vehicle targetVehicle) {
         if (targetVehicle == null) {
@@ -189,7 +210,7 @@ addTrackObject(new oilSpill(
         double currentX = targetVehicle.getX();
         double currentY = targetVehicle.getY();
         double[] previous = lastFinishLinePositions.put(targetVehicle,
-                new double[] { currentX, currentY });
+                new double[]{currentX, currentY});
         if (previous == null || previous[0] >= centerX || currentX < centerX || currentX <= previous[0]) {
             return false;
         }
@@ -205,7 +226,10 @@ addTrackObject(new oilSpill(
         return Collections.unmodifiableList(trackObjects);
     }
 
-    /** Adds an obstacle/boost supplied by the member responsible for track objects. */
+    /**
+     * Adds an obstacle/boost supplied by the member responsible for track
+     * objects.
+     */
     public void addTrackObject(trackObjectContract trackObject) {
         if (trackObject == null) {
             throw new IllegalArgumentException("trackObject must not be null.");
@@ -219,25 +243,57 @@ addTrackObject(new oilSpill(
         lastFinishLinePositions.clear();
     }
 
-    public double getWidth() { return width; }
-    public double getHeight() { return height; }
-    public double getCenterX() { return centerX; }
-    public double getCenterY() { return centerY; }
-    public double getOuterRadiusX() { return outerRadiusX; }
-    public double getOuterRadiusY() { return outerRadiusY; }
-    public double getInnerRadiusX() { return innerRadiusX; }
-    public double getInnerRadiusY() { return innerRadiusY; }
-    public List<checkpoint> getCheckpoints() { return checkpoints; }
-    public checkpoint getFinishLine() { return finishLine; }
+    public double getWidth() {
+        return width;
+    }
 
-    /** Returns whether a point lies on the road ring (useful for the renderer/debug mode). */
+    public double getHeight() {
+        return height;
+    }
+
+    public double getCenterX() {
+        return centerX;
+    }
+
+    public double getCenterY() {
+        return centerY;
+    }
+
+    public double getOuterRadiusX() {
+        return outerRadiusX;
+    }
+
+    public double getOuterRadiusY() {
+        return outerRadiusY;
+    }
+
+    public double getInnerRadiusX() {
+        return innerRadiusX;
+    }
+
+    public double getInnerRadiusY() {
+        return innerRadiusY;
+    }
+
+    public List<checkpoint> getCheckpoints() {
+        return checkpoints;
+    }
+
+    public checkpoint getFinishLine() {
+        return finishLine;
+    }
+
+    /**
+     * Returns whether a point lies on the road ring (useful for the
+     * renderer/debug mode).
+     */
     public boolean isPointOnRoad(double x, double y) {
         return ellipseScale(x, y, outerRadiusX, outerRadiusY) <= 1.0
                 && ellipseScale(x, y, innerRadiusX, innerRadiusY) >= 1.0;
     }
 
     private void placeOnEllipse(vehicle targetVehicle, double radiusX,
-                                double radiusY, double targetScale) {
+            double radiusY, double targetScale) {
         double dx = targetVehicle.getX() - centerX;
         double dy = targetVehicle.getY() - centerY;
         double scale = ellipseScale(targetVehicle.getX(), targetVehicle.getY(), radiusX, radiusY);
@@ -265,5 +321,4 @@ addTrackObject(new oilSpill(
         }
     }
 }
-
 
