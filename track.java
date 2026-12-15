@@ -10,7 +10,7 @@ import java.util.Map;
  * points right and +y points down.
  */
 public final class track implements raceTrackContract {
-
+  
     private static final double defaultWidth = 900.0;
     private static final double defaultHeight = 600.0;
     private static final double outerRadiusXRatio = 0.44;
@@ -84,6 +84,38 @@ public final class track implements raceTrackContract {
                 outerRadiusY - innerRadiusY);
         trackObjects = new ArrayList<>();
         lastFinishLinePositions = new IdentityHashMap<>();
+
+// Calculate three positions around the oval road.
+double diagonalX = middleRadiusX * Math.sqrt(0.5);
+double diagonalY = middleRadiusY * Math.sqrt(0.5);
+
+// Add a boost on the lower-right section of the road.
+addTrackObject(new boost(
+        centerX + diagonalX,
+        centerY + diagonalY,
+        48,
+        30,
+        1.5,
+        3.0
+));
+
+// Add an obstacle on the lower-left section.
+addTrackObject(new obstacle(
+        centerX - diagonalX,
+        centerY + diagonalY,
+        36,
+        36
+));
+
+// Add an oil spill on the upper-left section.
+addTrackObject(new oilSpill(
+        centerX - diagonalX,
+        centerY - diagonalY,
+        56,
+        32,
+        2.0
+));
+
     }
 
     @Override
