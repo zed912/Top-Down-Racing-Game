@@ -94,7 +94,7 @@ addTrackObject(new boost(
         centerY + diagonalY,
         48,
         30,
-        1.25,
+        1.5,
         3.0
 ));
 
