@@ -1,13 +1,16 @@
 import javafx.application.Application;
 import javafx.scene.Scene;
-import javafx.scene.control.Alert;
+import javafx.scene.layout.StackPane;
 import javafx.stage.Stage;
 
 /**
  * Entry point of the racing game.
- * Initializes JavaFX, displays the main menu, and connects Start Race to raceSession.
+ * Connects mainMenu, track, raceRenderer, raceSession, and winnerScreen.
  */
 public class main extends Application {
+    private static final double sceneWidth = 900.0;
+    private static final double sceneHeight = 600.0;
+
     private Stage primaryStage;
     private Scene menuScene;
 
@@ -16,71 +19,63 @@ public class main extends Application {
         this.primaryStage = stage;
         mainMenu menu = new mainMenu();
 
-        // Configure the primary application window.
-        stage.setTitle("Racing Game");
+        stage.setTitle("Top-Down Racing Game");
         menuScene = menu.createScene((playerOneVehicle, playerTwoVehicle, totalLaps) ->
                 onStartRaceRequested(playerOneVehicle, playerTwoVehicle, totalLaps));
         stage.setScene(menuScene);
-
-        // Display the application window.
         stage.show();
     }
 
-    /**
-     * Integration hook called by mainMenu when both vehicles and lap count are chosen.
-     * Connects to Person 2's track and Person 6's race view once merged.
-     */
     private void onStartRaceRequested(
             vehicle playerOneVehicle,
             vehicle playerTwoVehicle,
             int totalLaps) {
-        raceTrackContract track = createTrack();
-        raceViewContract raceView = createRaceView();
-        Scene raceScene = createRaceScene(raceView);
-
-        if (track == null || raceView == null || raceScene == null) {
-            Alert pendingAlert = new Alert(Alert.AlertType.INFORMATION);
-            pendingAlert.setTitle("Race Ready");
-            pendingAlert.setHeaderText("Selections received by Race Controller");
-            pendingAlert.setContentText(
-                    "Player 1: " + playerOneVehicle.getName()
-                    + "\nPlayer 2: " + playerTwoVehicle.getName()
-                    + "\nLaps: " + totalLaps
-                    + "\n\nWaiting for Track (Person 2) and Race View/HUD (Person 6) modules."
-            );
-            pendingAlert.showAndWait();
-            return;
-        }
+        raceTrackContract raceTrack = createTrack();
+        raceRenderer renderer = createRaceView();
+        Scene raceScene = createRaceScene(renderer);
 
         raceSession session = new raceSession(
                 playerOneVehicle,
                 playerTwoVehicle,
-                track,
-                raceView,
+                raceTrack,
+                renderer,
                 raceScene,
                 totalLaps,
                 () -> primaryStage.setScene(menuScene)
         );
+
+        winnerScreen resultScreen = new winnerScreen();
+        renderer.setRaceFinishedHandler((winner, finishTimeSeconds) -> {
+            Scene winnerScene = resultScreen.createScene(
+                    winner.getPlayerName() + " (" + winner.getAssignedVehicle().getName() + ")",
+                    finishTimeSeconds,
+                    () -> {
+                        primaryStage.setScene(raceScene);
+                        session.restart();
+                    },
+                    session::backToMenu
+            );
+            primaryStage.setScene(winnerScene);
+        });
+
         primaryStage.setScene(raceScene);
         session.start();
     }
 
     private raceTrackContract createTrack() {
-        return new track();
+        return new track(sceneWidth, sceneHeight);
     }
 
-    private raceViewContract createRaceView() {
-        // Person 6 integration point: return new raceView();
-        return null;
+    private raceRenderer createRaceView() {
+        return new raceRenderer(sceneWidth, sceneHeight);
     }
 
-    private Scene createRaceScene(raceViewContract raceView) {
-        // Person 6 integration point: return raceView scene when available.
-        return null;
+    private Scene createRaceScene(raceRenderer renderer) {
+        StackPane root = new StackPane(renderer.getCanvas());
+        return new Scene(root, sceneWidth, sceneHeight);
     }
 
     public static void main(String[] args) {
-        // Launch the JavaFX application.
         launch(args);
     }
 }

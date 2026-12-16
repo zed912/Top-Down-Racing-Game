@@ -21,17 +21,22 @@ import javafx.scene.Cursor;
  */
 public class mainMenu {
     
+    // Retrieve vehicle names directly from the vehicle classes.
+    private final String bmwName = new bmwCar().getName();
+    private final String motorcycleName = new motorcycle().getName();
+    private final String truckName = new truck().getName();
+    
     /**
      * Builds and returns the main menu scene.
      */
-    public Scene createScene() {
-        return createScene(null);
-    }
-
-    /**
-     * Builds and returns the main menu scene, notifying startHandler when Start Race is clicked.
-     */
     public Scene createScene(raceStartHandler startHandler) {
+        
+        // Validate the required race start callback.
+        if (startHandler == null) {
+            throw new IllegalArgumentException(
+                "Race start callback must not be null."
+            );
+        }
         
         // Create the main menu title and subtitle.
         Label title = new Label("Top-Down Racing Game");
@@ -54,7 +59,7 @@ public class mainMenu {
         
         ComboBox<String> player1Vehicle = new ComboBox<>(); // Create a dropdown menu for vehicle selection.
         player1Vehicle.getItems().addAll(
-            "BMW Car", "Motorcycle", "Truck"
+            bmwName, motorcycleName, truckName
         );
         player1Vehicle.setPromptText("Select Vehicle");
         
@@ -103,7 +108,7 @@ public class mainMenu {
 
         ComboBox<String> player2Vehicle = new ComboBox<>();
         player2Vehicle.getItems().addAll(
-            "BMW Car", "Motorcycle", "Truck"
+            bmwName, motorcycleName, truckName
         );
         player2Vehicle.setPromptText("Select Vehicle");
         
@@ -302,18 +307,13 @@ public class mainMenu {
             vehicle player1SelectedVehicle = createVehicle(player1Choice);
             vehicle player2SelectedVehicle = createVehicle(player2Choice);
 
-            if (startHandler != null) {
-                startHandler.onStartRace(player1SelectedVehicle, player2SelectedVehicle, selectedLaps);
-                return;
-            }
-
-            // Fallback log when launched standalone without a race handler.
-            System.out.println("Race is ready!");
-            System.out.println("Player 1: " + player1SelectedVehicle.getName());
-            System.out.println("Player 2: " + player2SelectedVehicle.getName());
-            System.out.println("Number of Laps: " + selectedLaps);
+            // Start the race using the selected vehicles and lap count.
+            startHandler.onStartRace(
+                player1SelectedVehicle,
+                player2SelectedVehicle,
+                selectedLaps
+            );
         });
-        
         // Arrange menu elements vertically with 20 pixels of spacing.
         VBox root = new VBox(20);
         root.setAlignment(Pos.CENTER);
@@ -350,20 +350,20 @@ public class mainMenu {
         if (vehicleName == null) {
             return null;
         }
-        switch (vehicleName) {
 
-            case "BMW Car":
-                return new bmwCar();
-
-            case "Motorcycle":
-                return new motorcycle();
-
-            case "Truck":
-                return new truck();
-
-            default:
-                return null;
+        if (vehicleName.equals(bmwName)) {
+            return new bmwCar();
         }
+
+        if (vehicleName.equals(motorcycleName)) {
+            return new motorcycle();
+        }
+
+        if (vehicleName.equals(truckName)) {
+            return new truck();
+        }
+
+        return null;
     }
     
     /**
