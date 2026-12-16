@@ -162,28 +162,26 @@ addTrackObject(new oilSpill(
         if (hitBoundary) {
             targetVehicle.setPosition(x, y);
         }
-        double vehicleHalfExtent = Math.max(targetVehicle.getWidth(), targetVehicle.getHeight()) / 2.0;
-        double outerMargin = Math.max(vehicleHalfExtent / outerRadiusX, vehicleHalfExtent / outerRadiusY);
-        double innerMargin = Math.max(vehicleHalfExtent / innerRadiusX, vehicleHalfExtent / innerRadiusY);
-
-        double outerScale = ellipseScale(x, y, outerRadiusX, outerRadiusY);
-        double innerScale = ellipseScale(x, y, innerRadiusX, innerRadiusY);
-        boolean onGrass = outerScale > (1.0 - outerMargin) || innerScale < (1.0 + innerMargin);
+        
+// Use a smaller half-extent so the vehicle touches right near the white line
+        double vehicleHalfExtent = Math.min(targetVehicle.getWidth(), targetVehicle.getHeight()) / 2.0;
+      
+        double outerScale = ellipseScale(x, y, outerRadiusX - vehicleHalfExtent, outerRadiusY - vehicleHalfExtent);
+        double innerScale = ellipseScale(x, y, innerRadiusX + vehicleHalfExtent, innerRadiusY + vehicleHalfExtent);
+        boolean onGrass = outerScale > 1.0 || innerScale < 1.0;
         if (!onGrass && !hitBoundary) {
             return;
         }
 
-        // Grass slows the vehicle. Do not call onCollision(): that behavior is
-        // reserved for specific obstacles, while the track only applies terrain drag.
+        // Grass slows the vehicle slightly on contact
         targetVehicle.reduceSpeed(0.96);
 
-        if (outerScale > (1.0 - outerMargin)) {
-            placeOnEllipse(targetVehicle, outerRadiusX, outerRadiusY, 1.0 - outerMargin);
-        } else if (innerScale < (1.0 + innerMargin)) {
-            placeOnEllipse(targetVehicle, innerRadiusX, innerRadiusY, 1.0 + innerMargin);
+        if (outerScale > 1.0) {
+            placeOnEllipse(targetVehicle, outerRadiusX - vehicleHalfExtent, outerRadiusY - vehicleHalfExtent, 1.0);
+        } else if (innerScale < 1.0) {
+            placeOnEllipse(targetVehicle, innerRadiusX + vehicleHalfExtent, innerRadiusY + vehicleHalfExtent, 1.0);
         }
     }
-
     @Override
     public int getCheckpointCount() {
         return checkpoints.size();
