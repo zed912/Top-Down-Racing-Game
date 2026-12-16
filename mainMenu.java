@@ -29,11 +29,14 @@ public class mainMenu {
     /**
      * Builds and returns the main menu scene.
      */
-    public Scene createScene() {
-        return createScene(null);
-    }
-
     public Scene createScene(raceStartHandler startHandler) {
+        
+        // Validate the required race start callback.
+        if (startHandler == null) {
+            throw new IllegalArgumentException(
+                "Race start callback must not be null."
+            );
+        }
         
         // Create the main menu title and subtitle.
         Label title = new Label("Top-Down Racing Game");
@@ -304,18 +307,13 @@ public class mainMenu {
             vehicle player1SelectedVehicle = createVehicle(player1Choice);
             vehicle player2SelectedVehicle = createVehicle(player2Choice);
 
-            if (startHandler != null) {
-                startHandler.onStartRace(player1SelectedVehicle, player2SelectedVehicle, selectedLaps);
-                return;
-            }
-
-            // Temporarily display race data for testing.
-            System.out.println("Race is ready!");
-            System.out.println("Player 1: " + player1SelectedVehicle.getName());
-            System.out.println("Player 2: " + player2SelectedVehicle.getName());
-            System.out.println("Number of Laps: " + selectedLaps);
+            // Start the race using the selected vehicles and lap count.
+            startHandler.onStartRace(
+                player1SelectedVehicle,
+                player2SelectedVehicle,
+                selectedLaps
+            );
         });
-        
         // Arrange menu elements vertically with 20 pixels of spacing.
         VBox root = new VBox(20);
         root.setAlignment(Pos.CENTER);
