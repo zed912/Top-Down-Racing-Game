@@ -10,7 +10,7 @@ import java.util.Map;
  * points right and +y points down.
  */
 public final class track implements raceTrackContract {
-  
+
     private static final double defaultWidth = 900.0;
     private static final double defaultHeight = 600.0;
     private static final double outerRadiusXRatio = 0.44;
@@ -85,37 +85,36 @@ public final class track implements raceTrackContract {
         trackObjects = new ArrayList<>();
         lastFinishLinePositions = new IdentityHashMap<>();
 
-// Calculate three positions around the oval road.
-double diagonalX = middleRadiusX * Math.sqrt(0.5);
-double diagonalY = middleRadiusY * Math.sqrt(0.5);
+        // Calculate three positions around the oval road.
+        double diagonalX = middleRadiusX * Math.sqrt(0.5);
+        double diagonalY = middleRadiusY * Math.sqrt(0.5);
 
-// Add a boost on the lower-right section of the road.
-addTrackObject(new boost(
-        centerX + diagonalX,
-        centerY + diagonalY,
-        48,
-        30,
-        1.5,
-        3.0
-));
+        // Add a boost on the lower-right section of the road.
+        addTrackObject(new boost(
+                centerX + diagonalX,
+                centerY + diagonalY,
+                48,
+                30,
+                1.5,
+                3.0
+        ));
 
-// Add an obstacle on the lower-left section.
-addTrackObject(new obstacle(
-        centerX - diagonalX,
-        centerY + diagonalY,
-        36,
-        36
-));
+        // Add an obstacle on the lower-left section.
+        addTrackObject(new obstacle(
+                centerX - diagonalX,
+                centerY + diagonalY,
+                36,
+                36
+        ));
 
-// Add an oil spill on the upper-left section.
-addTrackObject(new oilSpill(
-        centerX - diagonalX,
-        centerY - diagonalY,
-        56,
-        32,
-        2.0
-));
-
+        // Add an oil spill on the upper-left section.
+        addTrackObject(new oilSpill(
+                centerX - diagonalX,
+                centerY - diagonalY,
+                56,
+                32,
+                2.0
+        ));
     }
 
     @Override
@@ -162,12 +161,18 @@ addTrackObject(new oilSpill(
         if (hitBoundary) {
             targetVehicle.setPosition(x, y);
         }
-        
-// Use a smaller half-extent so the vehicle touches right near the white line
-        double vehicleHalfExtent = Math.min(targetVehicle.getWidth(), targetVehicle.getHeight()) / 2.0;
-      
-        double outerScale = ellipseScale(x, y, outerRadiusX - vehicleHalfExtent, outerRadiusY - vehicleHalfExtent);
-        double innerScale = ellipseScale(x, y, innerRadiusX + vehicleHalfExtent, innerRadiusY + vehicleHalfExtent);
+
+        double angleRad = Math.toRadians(targetVehicle.getHeadingDegrees());
+        double cos = Math.abs(Math.cos(angleRad));
+        double sin = Math.abs(Math.sin(angleRad));
+        double halfLength = targetVehicle.getWidth() / 2.0;
+        double halfThickness = targetVehicle.getHeight() / 2.0;
+
+        double halfExtentX = halfLength * cos + halfThickness * sin;
+        double halfExtentY = halfLength * sin + halfThickness * cos;
+
+        double outerScale = ellipseScale(x, y, outerRadiusX - halfExtentX, outerRadiusY - halfExtentY);
+        double innerScale = ellipseScale(x, y, innerRadiusX + halfExtentX, innerRadiusY + halfExtentY);
         boolean onGrass = outerScale > 1.0 || innerScale < 1.0;
         if (!onGrass && !hitBoundary) {
             return;
@@ -177,11 +182,12 @@ addTrackObject(new oilSpill(
         targetVehicle.reduceSpeed(0.96);
 
         if (outerScale > 1.0) {
-            placeOnEllipse(targetVehicle, outerRadiusX - vehicleHalfExtent, outerRadiusY - vehicleHalfExtent, 1.0);
+            placeOnEllipse(targetVehicle, outerRadiusX - halfExtentX, outerRadiusY - halfExtentY, 1.0);
         } else if (innerScale < 1.0) {
-            placeOnEllipse(targetVehicle, innerRadiusX + vehicleHalfExtent, innerRadiusY + vehicleHalfExtent, 1.0);
+            placeOnEllipse(targetVehicle, innerRadiusX + halfExtentX, innerRadiusY + halfExtentY, 1.0);
         }
     }
+
     @Override
     public int getCheckpointCount() {
         return checkpoints.size();
@@ -318,5 +324,4 @@ addTrackObject(new oilSpill(
             throw new IllegalArgumentException(name + " must be finite and positive.");
         }
     }
-}
-
+      }
