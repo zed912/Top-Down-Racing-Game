@@ -26,27 +26,7 @@ A 2-player local **2D Top-Down Racing Game** built with **Java** and **JavaFX** 
 ## How to Compile & Run
 
 1. Make sure **JDK** and **JavaFX SDK** are installed.
-2. Compile all Java files:
+2. Compile all Java packages:
    ```bash
    mkdir -p out
-   javac -d out --module-path /path/to/javafx-sdk/lib --add-modules javafx.controls,javafx.fxml *.java
-   ```
-3. Run the game:
-   ```bash
-   java -cp out --module-path /path/to/javafx-sdk/lib --add-modules javafx.controls,javafx.fxml main
-   ```
-4. Run unit tests for `raceManager`:
-   ```bash
-   java -cp out raceManagerTest
-   ```
-
-## Team Members & Contributions
-
-| Member | GitHub | Role & Files |
-|---|---|---|
-| **Zeyad Mohamed** | [@zed912](https://github.com/zed912) | `vehicle`, `bmwCar`, `motorcycle`, `truck` — Vehicle physics, movement, steering, speed/boost multipliers, and collision reactions |
-| **Youssef Mohamed** | [@youssefmohamedeg](https://github.com/youssefmohamedeg) | `track`, `checkpoint`, `raceTrackContract` — Oval track layout, boundary/grass enforcement, ordered checkpoints, and finish-line validation |
-| **Youssef Abdelazim** | [@Youssef96111](https://github.com/Youssef96111) | `trackObject`, `trackObjectContract`, `obstacle`, `boost`, `oilSpill` — Polymorphic track objects, effect timers, and oil-spill control loss |
-| **Mohamed Atef** | [@moatef2626-g](https://github.com/moatef2626-g) | `raceManager`, `player`, `playerControls`, `playerInput`, `inputHandler`, `inputSource`, `gameLoop`, `raceSession`, `raceState`, `raceManagerTest` — Game loop, dual-player input, countdown, lap/winner logic, and tests |
-| **Ahmed Amr** | [@xBananaa](https://github.com/xBananaa) | `raceRenderer`, `raceViewContract`, `raceStartHandler` — 2D JavaFX track/vehicle/object rendering and real-time HUD |
-| **Mazen Reda** | [@mazen498](https://github.com/mazen498) | `mainMenu`, `winnerScreen`, `main` — Vehicle selection UI, winner popup, and scene navigation |
+   javac -d out --module-path /path/to/javafx-sdk/lib --add-modules javafx.controls,javafx.fxml vehicles/*.java objects/*.java track/*.java race/*.java ui/*.java
