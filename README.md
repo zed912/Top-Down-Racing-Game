@@ -1,35 +1,51 @@
-# Racing Game — Vehicle Module
+# Top-Down Racing Game
 
-Java vehicle logic for team member 1, independent of JavaFX.
+A 2-player local **2D Top-Down Racing Game** built with **Java** and **JavaFX** for the **Programming II (Fall 26)** course.
 
-## Files
+## Features
 
-- `vehicle.java`: abstract base class for movement, steering, braking, and effects.
-- `bmwCar.java`, `motorcycle.java`, `truck.java`: vehicle stats and collision reactions.
+- **Vehicle Selection Menu:** Each player picks a vehicle (`BMW`, `Motorcycle`, `Truck`), views its stats (Top Speed, Acceleration, Handling, Braking, Special Behavior), and selects the number of laps (`1`, `3`, or `5`).
+- **3-2-1-GO Countdown:** Movement is locked during the countdown before the race starts.
+- **Closed Oval Track & Checkpoints:** 4 ordered checkpoints plus a finish line with anti-cheat validation (must pass all checkpoints in order; reversing over the finish line does not count).
+- **Realistic Steering & Physics (Bonus):** Angle-based movement using `sin`/`cos`, vehicle rotation, speed-dependent steering, braking, and reversing.
+- **Track Objects (Polymorphism):**
+  - `Obstacle`: Reduces speed based on vehicle type (with cooldown).
+  - `Boost`: Temporarily increases speed and top speed.
+  - `OilSpill`: Disables steering control temporarily so the vehicle slides along its current heading.
+- **Real-Time HUD & Winner Screen:** Displays lap count, vehicle name, current speed, and race timer, followed by a Winner screen with **Restart** and **Back to Menu** options.
 
-Naming: every class, method, field and constant uses lowerCamelCase (the first word starts with a small letter, every other word with a capital letter).
+## Controls
 
-## Vehicle Stats
+| Action | Player 1 | Player 2 |
+|---|---|---|
+| Accelerate | `W` | `Up Arrow` |
+| Brake / Reverse | `S` | `Down Arrow` |
+| Steer Left | `A` | `Left Arrow` |
+| Steer Right | `D` | `Right Arrow` |
 
-Speed is in px/s, acceleration and braking in px/s², and dimensions in pixels.
+## How to Compile & Run
 
-| Vehicle | Max Speed | Acceleration | Handling | Braking | Collision Speed Loss | Size |
-|---|---:|---:|---:|---:|---:|---|
-| BMW | 260 | 160 | 6 | 130 | 40% | 48 × 26 |
-| Motorcycle | 200 | 110 | 9 | 115 | 60% | 38 × 16 |
-| Truck | 120 | 50 | 4 | 60 | 15% | 56 × 32 |
+1. Make sure **JDK** and **JavaFX SDK** are installed.
+2. Compile all Java files:
+   ```bash
+   javac --module-path /path/to/javafx-sdk/lib --add-modules javafx.controls,javafx.fxml *.java
+   ```
+3. Run the game:
+   ```bash
+   java --module-path /path/to/javafx-sdk/lib --add-modules javafx.controls,javafx.fxml main
+   ```
+4. Run unit tests for `raceManager`:
+   ```bash
+   java raceManagerTest
+   ```
 
-## Usage
+## Team Members & Contributions
 
-```java
-vehicle car = new bmwCar();
-car.reset(100, 200, 0);
-car.update(0.016, 1, 0, 1); // Seconds, throttle, braking, steering
-```
-
-- Throttle and braking: `0..1`. Steering: `-1` left, `0` straight, `1` right.
-- Position is the vehicle centre. X increases right; Y increases down.
-- Heading is in degrees: `0` right, `90` down. Handling controls turning speed.
-- Braking stops the vehicle; holding it then reverses (negative speed, up to 40% of top speed).
-- BMW loses steering control for 0.5 s after a collision (`loseControl`).
-- Invalid inputs are clamped (and NaN becomes 0). One `update()` call handles at most 0.05 s.
+| Member | Role & Files |
+|---|---|
+| **Zeyad Mohamed** (`zed912`) | `vehicle`, `bmwCar`, `motorcycle`, `truck` — Vehicle physics, movement, steering, speed/boost multipliers, and collision reactions |
+| **Mazen Reda** | `track`, `checkpoint`, `raceTrackContract` — Oval track layout, boundary/grass enforcement, ordered checkpoints, and finish-line validation |
+| **Mohamed Atef** | `trackObject`, `trackObjectContract`, `obstacle`, `boost`, `oilSpill` — Polymorphic track objects, effect timers, and oil-spill control loss |
+| **Ahmed Amr** | `raceManager`, `player`, `playerControls`, `playerInput`, `inputHandler`, `inputSource`, `gameLoop`, `raceSession`, `raceState`, `raceManagerTest` — Game loop, dual-player input, countdown, lap/winner logic, and tests |
+| **Youssef Mohamed** (`youssefmohamedeg`) | `mainMenu`, `winnerScreen`, `main` — Vehicle selection UI, winner popup, and scene navigation |
+| **Youssef Abdelazim** | `raceRenderer`, `raceViewContract`, `raceStartHandler` — 2D JavaFX track/vehicle/object rendering and real-time HUD |

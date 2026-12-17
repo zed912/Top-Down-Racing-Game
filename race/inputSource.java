@@ -1,3 +1,9 @@
+package race;
+
+import vehicles.*;
+import track.*;
+import objects.*;
+
 /**
  * Decouples race logic from the JavaFX keyboard implementation.
  */

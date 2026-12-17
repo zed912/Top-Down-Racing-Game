@@ -1,3 +1,9 @@
+package race;
+
+import vehicles.*;
+import track.*;
+import objects.*;
+
 /**
  * Represents a racing participant and encapsulates race progress for one vehicle.
  * Pure game logic with no JavaFX dependencies.

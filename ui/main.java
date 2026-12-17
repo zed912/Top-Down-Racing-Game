@@ -1,3 +1,10 @@
+package ui;
+
+import vehicles.*;
+import track.*;
+import objects.*;
+import race.*;
+
 import javafx.application.Application;
 import javafx.scene.Scene;
 import javafx.scene.layout.StackPane;

@@ -1,3 +1,7 @@
+package objects;
+
+import vehicles.*;
+
 /**
  * Contract for interactive track elements (obstacles, boosts, oil spills).
  * Enables polymorphic handling in the race loop without checking concrete types.

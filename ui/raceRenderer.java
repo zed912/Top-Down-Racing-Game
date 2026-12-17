@@ -1,3 +1,10 @@
+package ui;
+
+import vehicles.*;
+import track.*;
+import objects.*;
+import race.*;
+
 
 import javafx.scene.canvas.Canvas;
 import javafx.scene.canvas.GraphicsContext;

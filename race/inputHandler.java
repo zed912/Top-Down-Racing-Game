@@ -1,3 +1,9 @@
+package race;
+
+import vehicles.*;
+import track.*;
+import objects.*;
+
 import javafx.event.EventHandler;
 import javafx.scene.Scene;
 import javafx.scene.input.KeyCode;

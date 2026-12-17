@@ -1,3 +1,7 @@
+package objects;
+
+import vehicles.*;
+
 
 import java.util.Collections;
 import java.util.IdentityHashMap;

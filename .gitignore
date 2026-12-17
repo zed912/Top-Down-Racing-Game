@@ -1,3 +1,4 @@
-/nbproject/private/
-/dist/
-/build/
+*.class
+.vscode/
+Top-Down-Racing-Game/
+out/

@@ -1,3 +1,8 @@
+package track;
+
+import vehicles.*;
+import objects.*;
+
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.IdentityHashMap;

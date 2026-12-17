@@ -1,3 +1,9 @@
+package race;
+
+import vehicles.*;
+import track.*;
+import objects.*;
+
 /**
  * Contract for the race track view and HUD (owned by team member 6).
  */

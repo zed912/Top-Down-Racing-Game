@@ -1,3 +1,5 @@
+package vehicles;
+
 /**
  * Vehicle logic only: no keyboard, JavaFX, track, or lap counting.
  * Coordinates describe the centre; +x is right and +y is down.

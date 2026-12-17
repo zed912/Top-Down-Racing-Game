@@ -1,3 +1,10 @@
+package ui;
+
+import vehicles.*;
+import track.*;
+import objects.*;
+import race.*;
+
 import javafx.scene.Scene;
 import javafx.scene.control.Label;
 import javafx.scene.paint.Color;

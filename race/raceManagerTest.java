@@ -1,3 +1,9 @@
+package race;
+
+import vehicles.*;
+import track.*;
+import objects.*;
+
 import java.util.ArrayList;
 import java.util.List;
 

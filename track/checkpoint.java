@@ -1,3 +1,8 @@
+package track;
+
+import vehicles.*;
+import objects.*;
+
 /** Immutable rectangular gate used to validate ordered progress around the circuit. */
 public final class checkpoint {
     private final String name;

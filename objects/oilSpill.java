@@ -1,20 +1,19 @@
+package objects;
+
+import vehicles.*;
+
 
 import java.util.Collections;
 import java.util.IdentityHashMap;
-import java.util.Iterator;
-import java.util.Map;
 import java.util.Set;
 
-public class obstacle implements trackObject {
-
-    private static final double cooldownDurationSeconds = 0.5;
+public class oilSpill implements trackObject {
 
     private final double x;
     private final double y;
     private final double width;
     private final double height;
-
-    private final Map<vehicle, Double> cooldowns = new IdentityHashMap<>();
+    private final double durationSeconds;
 
     private final Set<vehicle> overlappingVehicles =
             Collections.newSetFromMap(new IdentityHashMap<>());
@@ -22,7 +21,9 @@ public class obstacle implements trackObject {
     private final Set<vehicle> triggeredVehicles =
             Collections.newSetFromMap(new IdentityHashMap<>());
 
-    public obstacle(double x, double y, double width, double height) {
+    public oilSpill(double x, double y, double width, double height,
+                    double durationSeconds) {
+
         if (!Double.isFinite(x) || !Double.isFinite(y)) {
             throw new IllegalArgumentException("Position must be finite");
         }
@@ -32,10 +33,15 @@ public class obstacle implements trackObject {
             throw new IllegalArgumentException("Dimensions must be positive");
         }
 
+        if (!Double.isFinite(durationSeconds) || durationSeconds <= 0) {
+            throw new IllegalArgumentException("Duration must be positive");
+        }
+
         this.x = x;
         this.y = y;
         this.width = width;
         this.height = height;
+        this.durationSeconds = durationSeconds;
     }
 
     @Override
@@ -44,10 +50,10 @@ public class obstacle implements trackObject {
             return false;
         }
 
-        boolean collision =
-                Math.abs(x - v.getX()) * 2 <= width + v.getWidth()
-                && Math.abs(y - v.getY()) * 2 <= height + v.getHeight();
-
+        double dx = (v.getX() - x) / (width / 2.0);
+        double dy = (v.getY() - y) / (height / 2.0);
+        boolean collision = (dx * dx + dy * dy) <= 1.0;
+        
         if (collision) {
             overlappingVehicles.add(v);
         } else {
@@ -65,43 +71,12 @@ public class obstacle implements trackObject {
             return;
         }
 
-        Double remaining = cooldowns.get(v);
-
-        if (remaining != null && remaining > 0) {
-            return;
-        }
-
-        v.onCollision();
-
+        v.loseControl(durationSeconds);
         triggeredVehicles.add(v);
-        cooldowns.put(v, cooldownDurationSeconds);
-    }
-
-    @Override
-    public void update(double deltaSeconds) {
-        if (!Double.isFinite(deltaSeconds) || deltaSeconds <= 0) {
-            return;
-        }
-
-        Iterator<Map.Entry<vehicle, Double>> iterator =
-                cooldowns.entrySet().iterator();
-
-        while (iterator.hasNext()) {
-            Map.Entry<vehicle, Double> entry = iterator.next();
-
-            double remaining = entry.getValue() - deltaSeconds;
-
-            if (remaining <= 0) {
-                iterator.remove();
-            } else {
-                entry.setValue(remaining);
-            }
-        }
     }
 
     @Override
     public void reset() {
-        cooldowns.clear();
         overlappingVehicles.clear();
         triggeredVehicles.clear();
     }
@@ -120,5 +95,9 @@ public class obstacle implements trackObject {
 
     public double getHeight() {
         return height;
+    }
+
+    public double getDurationSeconds() {
+        return durationSeconds;
     }
 }

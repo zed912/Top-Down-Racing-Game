@@ -1,3 +1,5 @@
+package vehicles;
+
 public class truck extends vehicle {
     public truck() {
         super("Truck", 120, 50, 4, 60, 56, 32);
@@ -5,7 +7,7 @@ public class truck extends vehicle {
 
     @Override
     public void onCollision() {
-        reduceSpeed(0.85); // Lose 15% of current speed.
+        reduceSpeed(0.70); // Lose 15% of current speed.
     }
 
     @Override

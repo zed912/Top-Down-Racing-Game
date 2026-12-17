@@ -1,3 +1,5 @@
+package vehicles;
+
 public class bmwCar extends vehicle {
     public bmwCar() {
         // Temporary drawing dimensions: length along x, thickness along y.
@@ -6,7 +8,7 @@ public class bmwCar extends vehicle {
 
     @Override
     public void onCollision() {
-        reduceSpeed(0.60);  // Lose 40% of current speed.
+        reduceSpeed(0.45);  // Lose 40% of current speed.
         loseControl(0.5);   // Cannot steer for half a second.
     }
 

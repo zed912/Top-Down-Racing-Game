@@ -1,3 +1,9 @@
+package race;
+
+import vehicles.*;
+import track.*;
+import objects.*;
+
 /**
  * Immutable control snapshot for one vehicle update step.
  * Values follow the ranges expected by {@link vehicle#update}.
