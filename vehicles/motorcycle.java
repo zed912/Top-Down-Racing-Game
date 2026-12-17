@@ -7,12 +7,12 @@ public class motorcycle extends vehicle {
 
     @Override
     public void onCollision() {
-        reduceSpeed(0.28); // Lose 60% of current speed.
+        reduceSpeed(0.28); // Lose 72% of current speed.
     }
 
     @Override
     public String getSpecialBehavior() {
-        return "Loses 60% speed on collision";
+        return "Loses 72% speed on collision";
     }
 }
 

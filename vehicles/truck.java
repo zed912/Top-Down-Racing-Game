@@ -7,12 +7,12 @@ public class truck extends vehicle {
 
     @Override
     public void onCollision() {
-        reduceSpeed(0.70); // Lose 15% of current speed.
+        reduceSpeed(0.70); // Lose 30% of current speed.
     }
 
     @Override
     public String getSpecialBehavior() {
-        return "Loses only 15% speed on collision";
+        return "Loses only 30% speed on collision";
     }
 }
 

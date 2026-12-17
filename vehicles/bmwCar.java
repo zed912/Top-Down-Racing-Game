@@ -8,13 +8,13 @@ public class bmwCar extends vehicle {
 
     @Override
     public void onCollision() {
-        reduceSpeed(0.45);  // Lose 40% of current speed.
+        reduceSpeed(0.45);  // Lose 55% of current speed.
         loseControl(0.5);   // Cannot steer for half a second.
     }
 
     @Override
     public String getSpecialBehavior() {
-        return "Loses 40% speed and steering for 0.5s on collision";
+        return "Loses 55% speed and steering for 0.5s on collision";
     }
 }
 
