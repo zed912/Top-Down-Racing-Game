@@ -28,24 +28,25 @@ A 2-player local **2D Top-Down Racing Game** built with **Java** and **JavaFX** 
 1. Make sure **JDK** and **JavaFX SDK** are installed.
 2. Compile all Java files:
    ```bash
-   javac --module-path /path/to/javafx-sdk/lib --add-modules javafx.controls,javafx.fxml *.java
+   mkdir -p out
+   javac -d out --module-path /path/to/javafx-sdk/lib --add-modules javafx.controls,javafx.fxml vehicles/*.java objects/*.java track/*.java race/*.java ui/*.java
    ```
 3. Run the game:
    ```bash
-   java --module-path /path/to/javafx-sdk/lib --add-modules javafx.controls,javafx.fxml main
+   java -cp out --module-path /path/to/javafx-sdk/lib --add-modules javafx.controls,javafx.fxml ui.main
    ```
 4. Run unit tests for `raceManager`:
    ```bash
-   java raceManagerTest
+   java -cp out race.raceManagerTest
    ```
 
 ## Team Members & Contributions
 
-| Member | Role & Files |
-|---|---|
-| **Zeyad Mohamed** (`zed912`) | `vehicle`, `bmwCar`, `motorcycle`, `truck` — Vehicle physics, movement, steering, speed/boost multipliers, and collision reactions |
-| **Mazen Reda** | `track`, `checkpoint`, `raceTrackContract` — Oval track layout, boundary/grass enforcement, ordered checkpoints, and finish-line validation |
-| **Mohamed Atef** | `trackObject`, `trackObjectContract`, `obstacle`, `boost`, `oilSpill` — Polymorphic track objects, effect timers, and oil-spill control loss |
-| **Ahmed Amr** | `raceManager`, `player`, `playerControls`, `playerInput`, `inputHandler`, `inputSource`, `gameLoop`, `raceSession`, `raceState`, `raceManagerTest` — Game loop, dual-player input, countdown, lap/winner logic, and tests |
-| **Youssef Mohamed** (`youssefmohamedeg`) | `mainMenu`, `winnerScreen`, `main` — Vehicle selection UI, winner popup, and scene navigation |
-| **Youssef Abdelazim** | `raceRenderer`, `raceViewContract`, `raceStartHandler` — 2D JavaFX track/vehicle/object rendering and real-time HUD |
+| Member | GitHub | Role & Files |
+|---|---|---|
+| **Zeyad Mohamed** | [@zed912](https://github.com/zed912) | `vehicles/` (`vehicle`, `bmwCar`, `motorcycle`, `truck`) — Vehicle physics, movement, steering, speed/boost multipliers, and collision reactions |
+| **Mazen Reda** | [@mazen498](https://github.com/mazen498) | `track/` (`track`, `checkpoint`, `raceTrackContract`) — Oval track layout, boundary/grass enforcement, ordered checkpoints, and finish-line validation |
+| **Mohamed Atef** | [@moatef2626-g](https://github.com/moatef2626-g) | `objects/` (`trackObject`, `trackObjectContract`, `obstacle`, `boost`, `oilSpill`) — Polymorphic track objects, effect timers, and oil-spill control loss |
+| **Ahmed Amr** | [@xBananaa](https://github.com/xBananaa) | `race/` (`raceManager`, `player`, `playerControls`, `playerInput`, `inputHandler`, `inputSource`, `gameLoop`, `raceSession`, `raceState`, `raceManagerTest`) — Game loop, dual-player input, countdown, lap/winner logic, and tests |
+| **Youssef Mohamed Abdelmohsen** | [@youssefmohamedeg](https://github.com/youssefmohamedeg) | `ui/` (`mainMenu`, `winnerScreen`, `main`) — Vehicle selection UI, winner popup, and scene navigation |
+| **Youssef Mohamed Abdelazim** | [@Youssef96111](https://github.com/Youssef96111) | `ui/` & `race/` (`raceRenderer`, `raceViewContract`, `raceStartHandler`) — 2D JavaFX track/vehicle/object rendering and real-time HUD |
