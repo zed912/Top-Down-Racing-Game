@@ -46,10 +46,10 @@ public class oilSpill implements trackObject {
             return false;
         }
 
-        boolean collision =
-                Math.abs(x - v.getX()) * 2 <= width + v.getWidth()
-                && Math.abs(y - v.getY()) * 2 <= height + v.getHeight();
-
+        double dx = (v.getX() - x) / (width / 2.0);
+        double dy = (v.getY() - y) / (height / 2.0);
+        boolean collision = (dx * dx + dy * dy) <= 1.0;
+        
         if (collision) {
             overlappingVehicles.add(v);
         } else {
