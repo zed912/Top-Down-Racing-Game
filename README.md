@@ -26,19 +26,25 @@ A 2-player local **2D Top-Down Racing Game** built with **Java** and **JavaFX** 
 ## How to Compile & Run
 
 1. Make sure **JDK** and **JavaFX SDK** are installed.
-2. Compile all Java files:
-   ```bash
-   mkdir -p out
-   javac -d out --module-path /path/to/javafx-sdk/lib --add-modules javafx.controls,javafx.fxml vehicles/.java objects/.java track/.java race/.java ui/*.java
-   ```
-3. Run the game:
-   ```bash
-   java -cp out --module-path /path/to/javafx-sdk/lib --add-modules javafx.controls,javafx.fxml main
-   ```
-4. Run unit tests for `raceManager`:
-   ```bash
-   java -cp out raceManagerTest
-   ```
+2. Open Git Bash in the project's root directory.
+3. Replace `/path/to/javafx-sdk/lib` with your actual JavaFX SDK lib directory.
+
+### Compile
+```bash
+mkdir -p out
+javac -d out --module-path "/path/to/javafx-sdk/lib" --add-modules javafx.controls,javafx.fxml vehicles/*.java objects/*.java track/*.java race/*.java ui/*.java
+```
+
+### Run the Game
+```bash
+java -cp out --module-path "/path/to/javafx-sdk/lib" --add-modules javafx.controls,javafx.fxml ui.main
+```
+
+### Run Unit Tests
+```bash
+java -cp out race.raceManagerTest
+```
+
 
 ## Team Members & Contributions
 
