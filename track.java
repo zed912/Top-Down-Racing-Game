@@ -179,7 +179,7 @@ public final class track implements raceTrackContract {
         }
 
         // Grass slows the vehicle slightly on contact
-        targetVehicle.reduceSpeed(0.96);
+        targetVehicle.reduceSpeed(0.985);
 
         if (outerScale > 1.0) {
             placeOnEllipse(targetVehicle, outerRadiusX - halfExtentX, outerRadiusY - halfExtentY, 1.0);
