@@ -18,10 +18,16 @@ public class raceRenderer implements raceViewContract {
     // The canvas is where we draw the race.
     private final Canvas canvas;
     private BiConsumer<player, Double> raceFinishedHandler;
+    private boolean debugMode = false;
 
     // Constructor.
     public raceRenderer(double width, double height) {
         canvas = new Canvas(width, height);
+    }
+    
+    // Toggles checkpoint visibility for debugging.
+    public void toggleDebugMode() {
+        debugMode = !debugMode;
     }
 
     public void setRaceFinishedHandler(
@@ -148,29 +154,32 @@ public class raceRenderer implements raceViewContract {
                 middleY * 2
         );
 
-        // Draw the four checkpoints.
-        gc.setFill(Color.color(1, 0.85, 0, 0.35));
-        gc.setStroke(Color.GOLD);
-        gc.setLineWidth(2);
+       // Draw checkpoints only when debug mode is enabled.
+        if (debugMode) {
 
-        for (checkpoint gate : ovalTrack.getCheckpoints()) {
+            gc.setFill(Color.color(1, 0.85, 0, 0.35));
+            gc.setStroke(Color.GOLD);
+            gc.setLineWidth(2);
 
-            double x = gate.getCenterX() - gate.getWidth() / 2;
-            double y = gate.getCenterY() - gate.getHeight() / 2;
+            for (checkpoint gate : ovalTrack.getCheckpoints()) {
 
-            gc.fillRect(
-                    x,
-                    y,
-                    gate.getWidth(),
-                    gate.getHeight()
-            );
+                double x = gate.getCenterX() - gate.getWidth() / 2;
+                double y = gate.getCenterY() - gate.getHeight() / 2;
 
-            gc.strokeRect(
-                    x,
-                    y,
-                    gate.getWidth(),
-                    gate.getHeight()
-            );
+                gc.fillRect(
+                        x,
+                        y,
+                        gate.getWidth(),
+                        gate.getHeight()
+                );
+
+                gc.strokeRect(
+                        x,
+                        y,
+                        gate.getWidth(),
+                        gate.getHeight()
+                );
+            }
         }
 
         // Draw the finish line using black and white squares.
@@ -636,6 +645,7 @@ private void drawOilSpill(GraphicsContext gc,
             player playerOne,
             player playerTwo) {
         int totalLaps = manager.getTotalLaps();
+        int totalCheckpoints = manager.getTrack().getCheckpointCount();
         gc.save();
 
         double width = canvas.getWidth();
@@ -643,12 +653,12 @@ private void drawOilSpill(GraphicsContext gc,
         // Draw the two player information panels.
         drawPlayerHud(
                 gc, playerOne, "PLAYER 1",
-                Color.DODGERBLUE, 12, 8, totalLaps
+                Color.DODGERBLUE, 12, 8, totalLaps, totalCheckpoints
         );
 
         drawPlayerHud(
                 gc, playerTwo, "PLAYER 2",
-                Color.ORANGERED, width - 257, 8, totalLaps
+                Color.ORANGERED, width - 257, 8, totalLaps, totalCheckpoints
         );
 
         // Draw the central race timer panel.
@@ -679,19 +689,20 @@ private void drawOilSpill(GraphicsContext gc,
 
 // Draws an individual player's HUD panel.
     private void drawPlayerHud(
-            GraphicsContext gc,
-            player targetPlayer,
-            String label,
-            Color accent,
-            double x,
-            double y,
-            int totalLaps
+        GraphicsContext gc,
+        player targetPlayer,
+        String label,
+        Color accent,
+        double x,
+        double y,
+        int totalLaps,
+        int totalCheckpoints
     ) {
 
         vehicle car = targetPlayer.getAssignedVehicle();
 
         double panelWidth = 245;
-        double panelHeight = 44;
+        double panelHeight = 60;
 
         // Dark translucent panel.
         gc.setFill(Color.color(0.03, 0.05, 0.07, 0.92));
@@ -731,9 +742,22 @@ private void drawOilSpill(GraphicsContext gc,
                 "SPEED: "
                 + Math.round(Math.abs(car.getSpeed()))
                 + " px/s     LAP: "
-                + targetPlayer.getDisplayLap(totalLaps),
+                + targetPlayer.getDisplayLap(totalLaps)
+                + "/" + totalLaps,
                 x + 13,
                 y + 35
+        );
+
+        // Checkpoint progress for the current player.
+        gc.setFill(Color.GOLD);
+        gc.setFont(Font.font("Arial", 11));
+
+        gc.fillText(
+                "CHECKPOINTS: "
+                + targetPlayer.getCurrentCheckpointIndex()
+                + "/" + totalCheckpoints,
+                x + 13,
+                y + 51
         );
     }    // Draws the countdown in the center.
 

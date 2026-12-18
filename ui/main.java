@@ -7,6 +7,7 @@ import race.*;
 
 import javafx.application.Application;
 import javafx.scene.Scene;
+import javafx.scene.input.KeyCode;
 import javafx.scene.layout.StackPane;
 import javafx.stage.Stage;
 
@@ -79,7 +80,16 @@ public class main extends Application {
 
     private Scene createRaceScene(raceRenderer renderer) {
         StackPane root = new StackPane(renderer.getCanvas());
-        return new Scene(root, sceneWidth, sceneHeight);
+        Scene scene = new Scene(root, sceneWidth, sceneHeight);
+
+        // Toggle checkpoint visibility when F3 is released.
+        scene.setOnKeyReleased(event -> {
+            if (event.getCode() == KeyCode.F3) {
+                renderer.toggleDebugMode();
+            }
+        });
+
+        return scene;
     }
 
     public static void main(String[] args) {
